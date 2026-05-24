@@ -1,0 +1,102 @@
+{
+  "name": "matcha-coding",
+  "displayName": "Matcha Coding",
+  "description": "A calm, matcha-inspired VS Code theme with quiet breathing reminders.",
+  "version": "0.0.1",
+  "publisher": "matcha-coding",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "keywords": [
+    "theme",
+    "matcha",
+    "calm",
+    "minimal"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:matchaCoding.beginCalmly",
+    "onCommand:matchaCoding.applyTheme",
+    "onCommand:matchaCoding.openFocus",
+    "onView:matchaCoding.sidebarRitual"
+  ],
+  "main": "./out/extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "files": [
+    "out/extension.js",
+    "media/icon.png",
+    "media/matcha.png",
+    "media/matcha-cup-pixel-art.png",
+    "themes/matcha-coding-color-theme.json",
+    "themes/matcha-coding-light-color-theme.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "matchaCoding.beginCalmly",
+        "title": "Matcha Coding: Begin Calmly"
+      },
+      {
+        "command": "matchaCoding.applyTheme",
+        "title": "Matcha Coding: Apply Theme"
+      },
+      {
+        "command": "matchaCoding.openFocus",
+        "title": "Matcha Coding: Open Focus"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "matchaCoding.sidebarRitual",
+          "name": "Matcha Pets",
+          "type": "webview",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "label": "Matcha Coding",
+        "uiTheme": "vs-dark",
+        "path": "./themes/matcha-coding-color-theme.json"
+      },
+      {
+        "label": "Matcha Coding Light",
+        "uiTheme": "vs",
+        "path": "./themes/matcha-coding-light-color-theme.json"
+      }
+    ],
+    "configuration": {
+      "title": "Matcha Coding",
+      "properties": {
+        "matchaCoding.autoApplyTheme": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically apply the matching Matcha Coding theme when the extension activates."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.4.5"
+  }
+}
