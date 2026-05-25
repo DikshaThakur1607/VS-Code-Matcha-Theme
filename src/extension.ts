@@ -7,16 +7,73 @@ const ACTIVATION_DISPLAY_MS = 5000;
 const BREATH_INTERVAL_MS = 4500;
 const REMINDER_INTERVAL_MS = 12 * 60 * 1000;
 const REMINDER_DISPLAY_MS = 9000;
+const MATCHA_FOCUS_VIEW_TYPE = 'matchaCoding.focus';
+
+let matchaFocusPanel: vscode.WebviewPanel | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
   console.log('Matcha Coding activated.');
   applyMatchaThemeIfEnabled();
+  let suppressAutoFocusWhenEmpty = false;
 
   const sidebarRitualProvider = new MatchaSidebarRitualProvider(context.extensionUri);
+  const refreshFocusPanel = () => {
+    if (matchaFocusPanel) {
+      updateMatchaFocusPanel(matchaFocusPanel, context.extensionUri);
+    }
+  };
+
+  const openFocus = (options?: { preserveFocus?: boolean }) => {
+    const shouldAttachDisposeHandler = !matchaFocusPanel;
+    const panel = openMatchaFocus(context, options);
+
+    if (shouldAttachDisposeHandler) {
+      panel.onDidDispose(
+        () => {
+          matchaFocusPanel = undefined;
+          if (countNonFocusEditorTabs() === 0) {
+            suppressAutoFocusWhenEmpty = true;
+          }
+        },
+        undefined,
+        context.subscriptions
+      );
+    }
+  };
+
+  const maybeOpenFocusWhenEditorEmpty = () => {
+    const config = vscode.workspace.getConfiguration('matchaCoding');
+    const shouldShowFocusWhenEmpty = config.get<boolean>('showFocusWhenEditorEmpty', true);
+    const nonFocusTabCount = countNonFocusEditorTabs();
+
+    if (nonFocusTabCount > 0) {
+      suppressAutoFocusWhenEmpty = false;
+      return;
+    }
+
+    if (shouldShowFocusWhenEmpty && !matchaFocusPanel && !suppressAutoFocusWhenEmpty) {
+      openFocus({ preserveFocus: true });
+    }
+  };
+
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('matchaCoding.sidebarRitual', sidebarRitualProvider),
     vscode.window.onDidChangeActiveColorTheme(() => {
       sidebarRitualProvider.refresh();
+      refreshFocusPanel();
+      maybeOpenFocusWhenEditorEmpty();
+    }),
+    vscode.window.tabGroups.onDidChangeTabs(() => {
+      maybeOpenFocusWhenEditorEmpty();
+    }),
+    vscode.window.tabGroups.onDidChangeTabGroups(() => {
+      maybeOpenFocusWhenEditorEmpty();
+    }),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('matchaCoding.showFocusWhenEditorEmpty')) {
+        suppressAutoFocusWhenEmpty = false;
+        maybeOpenFocusWhenEditorEmpty();
+      }
     })
   );
 
@@ -114,7 +171,8 @@ export function activate(context: vscode.ExtensionContext): void {
   });
 
   const openFocusCommand = vscode.commands.registerCommand('matchaCoding.openFocus', () => {
-    openMatchaFocus(context);
+    suppressAutoFocusWhenEmpty = false;
+    openFocus();
   });
 
   context.subscriptions.push(
@@ -139,6 +197,8 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     })
   );
+
+  maybeOpenFocusWhenEditorEmpty();
 }
 
 export function deactivate(): void {
@@ -198,12 +258,34 @@ async function applyMatchaTheme(force: boolean): Promise<void> {
   }
 }
 
-function openMatchaFocus(context: vscode.ExtensionContext): void {
-  const isLightTheme = vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Light;
-  const panel = vscode.window.createWebviewPanel(
-    'matchaCoding.focus',
+function countNonFocusEditorTabs(): number {
+  return vscode.window.tabGroups.all.reduce((count, group) => {
+    return (
+      count +
+      group.tabs.filter((tab) => {
+        return !(tab.input instanceof vscode.TabInputWebview && tab.input.viewType === MATCHA_FOCUS_VIEW_TYPE);
+      }).length
+    );
+  }, 0);
+}
+
+function openMatchaFocus(
+  context: vscode.ExtensionContext,
+  options?: { preserveFocus?: boolean }
+): vscode.WebviewPanel {
+  if (matchaFocusPanel) {
+    updateMatchaFocusPanel(matchaFocusPanel, context.extensionUri);
+    matchaFocusPanel.reveal(vscode.ViewColumn.Active, options?.preserveFocus ?? false);
+    return matchaFocusPanel;
+  }
+
+  matchaFocusPanel = vscode.window.createWebviewPanel(
+    MATCHA_FOCUS_VIEW_TYPE,
     'Matcha Focus',
-    vscode.ViewColumn.Active,
+    {
+      viewColumn: vscode.ViewColumn.Active,
+      preserveFocus: options?.preserveFocus ?? false
+    },
     {
       enableScripts: false,
       retainContextWhenHidden: true,
@@ -211,10 +293,13 @@ function openMatchaFocus(context: vscode.ExtensionContext): void {
     }
   );
 
-  const matchaImageUri = panel.webview.asWebviewUri(
-    vscode.Uri.joinPath(context.extensionUri, 'media', 'matcha.png')
-  );
+  updateMatchaFocusPanel(matchaFocusPanel, context.extensionUri);
+  return matchaFocusPanel;
+}
 
+function updateMatchaFocusPanel(panel: vscode.WebviewPanel, extensionUri: vscode.Uri): void {
+  const isLightTheme = vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Light;
+  const matchaImageUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'media', 'matcha.png'));
   panel.webview.html = getMatchaFocusHtml(matchaImageUri, isLightTheme);
 }
 

@@ -2,7 +2,7 @@
   "name": "matcha-coding",
   "displayName": "Matcha Coding",
   "description": "A calm, matcha-inspired VS Code theme with quiet breathing reminders.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "matcha-coding",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -85,6 +85,11 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically apply the matching Matcha Coding theme when the extension activates."
+        },
+        "matchaCoding.showFocusWhenEditorEmpty": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open Matcha Focus automatically when the editor area becomes empty."
         }
       }
     }
