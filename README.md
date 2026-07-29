@@ -1,6 +1,6 @@
-# Matcha Coding
+# Matcha Coding Focus
 
-Matcha Coding is a calm VS Code extension for matcha lovers who want a softer workspace without losing clarity.
+Matcha Coding Focus is a calm VS Code extension for matcha lovers who want a softer workspace without losing clarity.
 
 It includes:
 - `Matcha Coding`, a dark theme with deep black surfaces and matcha-green accents
