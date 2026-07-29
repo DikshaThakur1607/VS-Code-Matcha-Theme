@@ -20,11 +20,7 @@
     "minimal"
   ],
   "activationEvents": [
-    "onStartupFinished",
-    "onCommand:matchaCoding.beginCalmly",
-    "onCommand:matchaCoding.applyTheme",
-    "onCommand:matchaCoding.openFocus",
-    "onView:matchaCoding.sidebarRitual"
+    "onStartupFinished"
   ],
   "main": "./out/extension.js",
   "extensionKind": [
@@ -42,6 +38,15 @@
     "LICENSE"
   ],
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "matchaCodingSidebar",
+          "title": "Matcha Pets",
+          "icon": "media/icon.png"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "matchaCoding.beginCalmly",
@@ -57,10 +62,11 @@
       }
     ],
     "views": {
-      "explorer": [
+      "matchaCodingSidebar": [
         {
           "id": "matchaCoding.sidebarRitual",
           "name": "Matcha Pets",
+          "icon": "media/icon.png",
           "type": "webview",
           "visibility": "collapsed"
         }
